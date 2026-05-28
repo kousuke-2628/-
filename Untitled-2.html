@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>旅の相棒</title>
+<style>
+:root {
+  --bg:#0a0f1e; --surface:#111827; --surface2:#1a2236;
+  --border:rgba(255,255,255,0.08); --accent:#38bdf8; --accent2:#818cf8;
+  --green:#34d399; --red:#f87171; --yellow:#fbbf24;
+  --text:#f1f5f9; --muted:#64748b; --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;height:100%;background:var(--bg);color:var(--text);
+  font-family:-apple-system,'Hiragino Sans',sans-serif;}
+body{display:flex;justify-content:center;}
+.shell{width:100%;max-width:430px;min-height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+
+/* ページ切り替え */
+.page{display:none;flex-direction:column;flex:1;overflow:hidden;}
+.page.active{display:flex;}
+
+/* ヘッダー */
+.hdr{padding:52px 20px 16px;background:linear-gradient(180deg,rgba(56,189,248,.08) 0%,transparent 100%);}
+.hdr-row{display:flex;align-items:center;gap:10px;}
+.back{width:38px;height:38px;background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;color:var(--text);font-size:20px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  -webkit-appearance:none;appearance:none;}
+.ptitle{font-size:22px;font-weight:700;letter-spacing:.5px;}
+.psub{font-size:11px;color:var(--muted);margin-top:3px;}
+
+/* ホーム */
+.home-hdr{padding:56px 20px 24px;position:relative;}
+.eyebrow{font-size:11px;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:6px;}
+.htitle{font-size:46px;font-weight:800;line-height:.95;color:var(--text);}
+.htitle span{color:var(--accent);}
+.hsub{font-size:12px;color:var(--muted);margin-top:8px;}
+
+/* グリッド */
+.grid{padding:0 14px 24px;display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:18px 14px;cursor:pointer;display:flex;flex-direction:column;gap:6px;
+  -webkit-user-select:none;user-select:none;position:relative;overflow:hidden;}
+.card:active{opacity:.75;transform:scale(.97);}
+.ci{font-size:26px;line-height:1;}
+.cl{font-size:13px;font-weight:700;}
+.cd{font-size:10px;color:var(--muted);line-height:1.4;}
+
+/* スクロールエリア */
+.body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 80px;}
+
+/* フォーム */
+.fg{margin-bottom:14px;}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:6px;display:block;}
+.inp,.sel{width:100%;background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:13px 14px;color:var(--text);
+  font-family:inherit;font-size:15px;outline:none;-webkit-appearance:none;appearance:none;}
+.sel{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M6 8 0 0h12z' fill='%2364748b'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;}
+.inp:focus,.sel:focus{border-color:var(--accent);}
+.row2{display:flex;gap:8px;}
+.row2>.fg{flex:1;}
+.hint{font-size:10px;color:var(--muted);margin-top:-4px;margin-bottom:6px;}
+
+/* ボタン */
+.btn{width:100%;padding:15px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#0a0f1e;font-family:inherit;font-weight:700;font-size:15px;
+  border:none;border-radius:12px;cursor:pointer;margin-top:4px;
+  -webkit-appearance:none;appearance:none;}
+.btn:active{opacity:.8;}
+
+/* 結果カード */
+.rcard{margin-top:14px;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);padding:16px;min-height:56px;}
+.ph{color:var(--muted);font-size:13px;}
+.rrow{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap;}
+.rlbl{font-size:12px;color:var(--muted);}
+.rval{font-size:13px;font-weight:500;}
+.aname{font-weight:700;font-size:15px;margin-bottom:10px;}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;
+  font-size:12px;font-weight:700;}
+.bok{background:rgba(52,211,153,.15);color:var(--green);}
+.bng{background:rgba(248,113,113,.15);color:var(--red);}
+.ok-note{margin-top:10px;padding:10px 12px;background:rgba(52,211,153,.08);
+  border:1px solid rgba(52,211,153,.2);border-radius:10px;font-size:12px;color:var(--green);}
+.ng-note{margin-top:10px;padding:10px 12px;background:rgba(248,113,113,.08);
+  border:1px solid rgba(248,113,113,.2);border-radius:10px;font-size:12px;color:var(--red);}
+.info-note{margin-top:6px;padding:8px 12px;background:rgba(56,189,248,.06);
+  border:1px solid rgba(56,189,248,.15);border-radius:10px;font-size:11px;color:var(--muted);}
+
+/* セクションタイトル */
+.stitle{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--accent);margin:18px 0 10px;}
+
+/* チェックリスト */
+.chk{display:flex;align-items:flex-start;gap:12px;padding:12px;margin-bottom:8px;
+  border-radius:12px;border:1px solid var(--border);background:var(--surface);
+  cursor:pointer;-webkit-user-select:none;user-select:none;}
+.chk:active{opacity:.7;}
+.chk.done{opacity:.45;background:var(--surface2);}
+.chk.done .clbl{text-decoration:line-through;}
+.lban{border-left:3px solid var(--red);}
+.lwarn{border-left:3px solid var(--yellow);}
+.chk.done.lban,.chk.done.lwarn{border-left-color:var(--muted);}
+.cbox{width:22px;height:22px;border-radius:6px;border:2px solid var(--muted);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  font-size:13px;font-weight:700;color:var(--green);margin-top:1px;}
+.chk.done .cbox{background:rgba(52,211,153,.2);border-color:var(--green);}
+.cbody{flex:1;}
+.ctop{display:flex;align-items:center;gap:6px;margin-bottom:3px;}
+.cico{font-size:16px;}
+.clbl{font-size:13px;font-weight:600;line-height:1.3;}
+.cdet{font-size:11px;color:var(--muted);line-height:1.5;}
+
+/* プログレス */
+.prog{display:none;margin-bottom:14px;background:var(--surface);
+  border:1px solid var(--border);border-radius:12px;padding:10px 14px;}
+.ph2{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.plbl{font-size:11px;font-weight:600;color:var(--muted);}
+.pcnt{font-size:11px;color:var(--accent);font-weight:700;}
+.ptrack{height:5px;background:var(--surface2);border-radius:99px;overflow:hidden;}
+.pbar{height:100%;background:linear-gradient(90deg,var(--accent),var(--green));
+  border-radius:99px;width:0%;transition:width .3s;}
+
+/* 旅程 */
+.si{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--border);}
+.si:last-child{border-bottom:none;}
+.sitime{min-width:52px;text-align:right;}
+.sidate{font-size:10px;color:var(--muted);}
+.sihour{font-size:20px;font-weight:700;color:var(--accent);letter-spacing:.5px;}
+.sidot{width:8px;height:8px;background:var(--accent);border-radius:50%;margin-top:6px;flex-shrink:0;}
+.simemo{font-size:13px;font-weight:500;flex:1;min-width:0;word-break:break-all;line-height:1.5;padding-top:2px;}
+.sidelb{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;
+  padding:2px 6px;opacity:.5;flex-shrink:0;-webkit-appearance:none;appearance:none;}
+.sidelb:active{opacity:1;color:var(--red);}
+.lhdr{display:flex;align-items:center;margin:16px 0 8px;}
+.lhtitle{font-size:12px;font-weight:600;color:var(--muted);flex:1;}
+.sstatus{font-size:11px;color:var(--green);margin-left:8px;opacity:0;transition:opacity .3s;}
+.sstatus.show{opacity:1;}
+.delbtn{background:none;border:none;color:var(--red);font-size:12px;cursor:pointer;
+  padding:4px 8px;opacity:.7;font-family:inherit;-webkit-appearance:none;appearance:none;}
+.empty{text-align:center;padding:32px 16px;color:var(--muted);font-size:13px;}
+.eico{font-size:36px;margin-bottom:10px;}
+
+/* 液体物 */
+.lqrow{display:flex;align-items:center;gap:10px;padding:10px 12px;
+  border-radius:10px;border:1px solid var(--border);margin-bottom:6px;}
+.lqok{background:rgba(52,211,153,.04);}
+.lqng{background:rgba(248,113,113,.04);}
+.lqico{font-size:18px;flex-shrink:0;}
+.lqtxt{font-size:12px;flex:1;line-height:1.4;}
+
+/* 通貨 */
+.rateg{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.ratecard{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:10px 12px;display:flex;flex-direction:column;gap:2px;}
+.rflag{font-size:16px;}
+.rcode{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.5px;}
+.rval2{font-size:18px;font-weight:700;color:var(--accent);}
+
+/* リンク */
+.lnk{display:flex;align-items:center;justify-content:space-between;
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:14px 16px;margin-bottom:8px;text-decoration:none;color:var(--text);}
+.lnk:active{background:var(--surface2);}
+.lname{font-weight:600;font-size:14px;}
+.larr{color:var(--muted);}
+
+/* 警告バナー */
+.warn-banner{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);
+  border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:12px;
+  color:var(--yellow);line-height:1.7;}
+
+.pb{height:max(32px,env(safe-area-inset-bottom,16px));}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- HOME -->
+<div id="p0" class="page active">
+  <div class="home-hdr">
+    <div class="eyebrow">Travel Assistant</div>
+    <div class="htitle">旅の<span>相棒</span></div>
+    <div class="hsub">スマートな旅の準備をサポートします</div>
+  </div>
+  <div class="grid">
+    <div class="card" id="m1"><div class="ci">🧳</div><div class="cl">荷物・料金判定</div><div class="cd">重量・サイズをチェック</div></div>
+    <div class="card" id="m2"><div class="ci">🌐</div><div class="cl">国別規制</div><div class="cd">20ヵ国の持込ルール</div></div>
+    <div class="card" id="m3"><div class="ci">📅</div><div class="cl">旅程・タスク</div><div class="cd">スケジュールを管理</div></div>
+    <div class="card" id="m4"><div class="ci">✈️</div><div class="cl">航空会社</div><div class="cd">公式サイトへジャンプ</div></div>
+    <div class="card" id="m5"><div class="ci">🧴</div><div class="cl">液体物ルール</div><div class="cd">持ち込み可否チェック</div></div>
+    <div class="card" id="m6"><div class="ci">💱</div><div class="cl">通貨換算</div><div class="cd">主要通貨を素早く計算</div></div>
+  </div>
+</div>
+
+<!-- 荷物判定 -->
+<div id="p1" class="page">
+  <div class="hdr">
+    <div class="hdr-row">
+      <button class="back" id="b1">‹</button>
+      <div><div class="ptitle">荷物・料金判定</div><div class="psub">Baggage Checker</div></div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="fg">
+      <label class="lbl">航空会社</label>
+      <select id="airline" class="sel">
+        <optgroup label="🇯🇵 日系フルサービス">
+          <option value="ANA|10|115|6000|重量超過¥6,000〜・サイズ/個数超過¥10,000〜20,000（路線により異なる）">ANA 国際線（10kg / 3辺115cm以内）</option>
+          <option value="JAL|10|115|6000|重量超過¥6,000〜・サイズ/個数超過¥10,000〜20,000（路線により異なる）">JAL 国際線（10kg / 3辺115cm以内）</option>
+          <option value="スターフライヤー|10|115|3000|超過時はカウンターで確認">スターフライヤー（10kg）</option>
+        </optgroup>
+        <optgroup label="✈️ 日系LCC">
+          <option value="Peach|7|115|3300|1個あたり¥3,300">Peach（7kg / ¥3,300）</option>
+          <option value="Jetstar Japan|7|115|3000|1個あたり¥3,000">Jetstar Japan（7kg / ¥3,000）</option>
+          <option value="Spring Japan|7|115|2500|1個あたり¥2,500">Spring Japan（7kg / ¥2,500）</option>
+          <option value="スカイマーク|10|115|2000|超過時はカウンターで確認">スカイマーク（10kg）</option>
+          <option value="Air Do|10|115|2000|超過時はカウンターで確認">Air Do（10kg）</option>
+        </optgroup>
+        <optgroup label="🌏 海外フルサービス">
+          <option value="United Airlines|10|114|0|サイズ超過は係員判断">United Airlines（10kg）</option>
+          <option value="Delta Air Lines|10|114|0|サイズ超過は係員判断">Delta Air Lines（10kg）</option>
+          <option value="American Airlines|10|114|0|サイズ超過は係員判断">American Airlines（10kg）</option>
+          <option value="Korean Air|10|115|0|サイズ超過は係員判断">Korean Air（10kg）</option>
+          <option value="Asiana Airlines|10|115|0|サイズ超過は係員判断">Asiana Airlines（10kg）</option>
+          <option value="Singapore Airlines|7|115|0|サイズ超過は係員判断">Singapore Airlines（7kg）</option>
+          <option value="Cathay Pacific|7|115|0|サイズ超過は係員判断">Cathay Pacific（7kg）</option>
+          <option value="Thai Airways|7|115|0|サイズ超過は係員判断">Thai Airways（7kg）</option>
+          <option value="Emirates|10|115|0|サイズ超過は係員判断">Emirates（10kg）</option>
+        </optgroup>
+        <optgroup label="💸 海外LCC">
+          <option value="Air Asia|7|115|3000|1個あたり¥3,000相当">Air Asia（7kg / 有料）</option>
+        </optgroup>
+      </select>
+      <div id="anote" class="info-note" style="margin-top:6px;display:none;"></div>
+    </div>
+    <div class="fg"><label class="lbl">重さ (kg)</label><input type="number" id="wgt" class="inp" placeholder="例: 8.5" step="0.1"></div>
+    <div class="fg"><label class="lbl">個数</label><input type="number" id="cnt" class="inp" placeholder="1" min="1" value="1"></div>
+    <div class="fg">
+      <label class="lbl">サイズ（縦×横×高さ cm）</label>
+      <div class="hint">3辺合計が制限値以内かチェック</div>
+      <div class="row2">
+        <div class="fg" style="margin-bottom:0"><label class="lbl">縦</label><input type="number" id="sA" class="inp" placeholder="55"></div>
+        <div class="fg" style="margin-bottom:0"><label class="lbl">横</label><input type="number" id="sB" class="inp" placeholder="40"></div>
+        <div class="fg" style="margin-bottom:0"><label class="lbl">高さ</label><input type="number" id="sC" class="inp" placeholder="25"></div>
+      </div>
+    </div>
+    <button class="btn" id="calcBtn">判定する</button>
+    <div class="rcard" id="res1"><div class="ph">重さかサイズを入力して「判定する」をタップ</div></div>
+    <div class="pb"></div>
+  </div>
+</div>
+
+<!-- 国別規制 -->
+<div id="p2" class="page">
+  <div class="hdr">
+    <div class="hdr-row">
+      <button class="back" id="b2">‹</button>
+      <div><div class="ptitle">国別規制</div><div class="psub">Entry Regulations — 20 Countries</div></div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="fg">
+      <label class="lbl">渡航先を選択</label>
+      <select id="country" class="sel">
+        <option value="kr">🇰🇷 韓国</option><option value="tw">🇹🇼 台湾</option>
+        <option value="us">🇺🇸 アメリカ</option><option value="cn">🇨🇳 中国</option>
+        <option value="th">🇹🇭 タイ</option><option value="sg">🇸🇬 シンガポール</option>
+        <option value="fr">🇫🇷 フランス</option><option value="de">🇩🇪 ドイツ</option>
+        <option value="gb">🇬🇧 イギリス</option><option value="it">🇮🇹 イタリア</option>
+        <option value="au">🇦🇺 オーストラリア</option><option value="ca">🇨🇦 カナダ</option>
+        <option value="es">🇪🇸 スペイン</option><option value="my">🇲🇾 マレーシア</option>
+        <option value="ph">🇵🇭 フィリピン</option><option value="vn">🇻🇳 ベトナム</option>
+        <option value="in">🇮🇳 インド</option><option value="ae">🇦🇪 UAE</option>
+        <option value="tr">🇹🇷 トルコ</option><option value="br">🇧🇷 ブラジル</option>
+      </select>
+    </div>
+    <div class="prog" id="prog">
+      <div class="ph2"><span class="plbl">確認の進捗</span><span class="pcnt" id="pcnt">0/0 確認済み</span></div>
+      <div class="ptrack"><div class="pbar" id="pbar"></div></div>
+    </div>
+    <div id="checklist"></div>
+    <div class="pb"></div>
+  </div>
+</div>
+
+<!-- 旅程 -->
+<div id="p3" class="page">
+  <div class="hdr">
+    <div class="hdr-row">
+      <button class="back" id="b3">‹</button>
+      <div><div class="ptitle">旅程・タスク</div><div class="psub">Itinerary Planner</div></div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="fg"><label class="lbl">日にち</label><input type="date" id="sDate" class="inp"></div>
+    <div class="fg"><label class="lbl">時間</label><input type="time" id="sTime" class="inp"></div>
+    <div class="fg"><label class="lbl">予定内容</label><input type="text" id="memo" class="inp" placeholder="例: 空港到着・チェックイン"></div>
+    <button class="btn" id="addBtn">追加して保存</button>
+    <div class="lhdr">
+      <span class="lhtitle">📋 旅程リスト</span>
+      <span class="sstatus" id="sstatus">保存しました ✓</span>
+      <button class="delbtn" id="clearBtn">全削除</button>
+    </div>
+    <div id="sList"></div>
+    <div class="pb"></div>
+  </div>
+</div>
+
+<!-- 航空会社 -->
+<div id="p4" class="page">
+  <div class="hdr">
+    <div class="hdr-row">
+      <button class="back" id="b4">‹</button>
+      <div><div class="ptitle">航空会社</div><div class="psub">Official Websites</div></div>
+    </div>
+  </div>
+  <div class="body">
+    <a href="https://www.ana.co.jp/" target="_blank" class="lnk"><span class="lname">🇯🇵 ANA</span><span class="larr">↗</span></a>
+    <a href="https://www.jal.co.jp/" target="_blank" class="lnk"><span class="lname">🇯🇵 JAL</span><span class="larr">↗</span></a>
+    <a href="https://www.flypeach.com/" target="_blank" class="lnk"><span class="lname">🍑 Peach Aviation</span><span class="larr">↗</span></a>
+    <a href="https://www.jetstar.com/jp/" target="_blank" class="lnk"><span class="lname">🟠 Jetstar Japan</span><span class="larr">↗</span></a>
+    <a href="https://www.united.com/" target="_blank" class="lnk"><span class="lname">🇺🇸 United Airlines</span><span class="larr">↗</span></a>
+    <a href="https://www.delta.com/" target="_blank" class="lnk"><span class="lname">🇺🇸 Delta Air Lines</span><span class="larr">↗</span></a>
+    <a href="https://www.koreanair.com/" target="_blank" class="lnk"><span class="lname">🇰🇷 Korean Air</span><span class="larr">↗</span></a>
+    <a href="https://www.singaporeair.com/" target="_blank" class="lnk"><span class="lname">🇸🇬 Singapore Airlines</span><span class="larr">↗</span></a>
+    <a href="https://www.cathaypacific.com/" target="_blank" class="lnk"><span class="lname">🇭🇰 Cathay Pacific</span><span class="larr">↗</span></a>
+    <a href="https://www.emirates.com/" target="_blank" class="lnk"><span class="lname">🇦🇪 Emirates</span><span class="larr">↗</span></a>
+    <div class="pb"></div>
+  </div>
+</div>
+
+<!-- 液体物 -->
+<div id="p5" class="page">
+  <div class="hdr">
+    <div class="hdr-row">
+      <button class="back" id="b5">‹</button>
+      <div><div class="ptitle">液体物ルール</div><div class="psub">Liquids Check</div></div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="warn-banner">⚠️ 国際線は<strong>1容器100ml以下</strong>・<strong>合計1L以内</strong>・<strong>ジップロック1袋</strong>が基本。国内線は制限なし（危険物除く）。</div>
+    <div class="fg"><label class="lbl">容器の容量 (ml)</label><input type="number" id="liqVol" class="inp" placeholder="例: 150"></div>
+    <div class="fg">
+      <label class="lbl">品目</label>
+      <select id="liqType" class="sel">
+        <option value="general">シャンプー・化粧水など一般液体</option>
+        <option value="gel">ジェル・クリーム・歯磨き粉</option>
+        <option value="perfume">香水・オーデコロン</option>
+        <option value="beverage">飲料水・ジュース</option>
+        <option value="medicine">液体薬・目薬（処方箋あり）</option>
+        <option value="baby">粉ミルク・離乳食（乳幼児同伴）</option>
+        <option value="alcohol">アルコール飲料（70%以下）</option>
+        <option value="spray">スプレー缶（化粧品・制汗剤）</option>
+        <option value="lighter">ライター燃料・液体燃料</option>
+        <option value="bleach">漂白剤・腐食性液体</option>
+      </select>
+    </div>
+    <button class="btn" id="liqBtn">チェックする</button>
+    <div class="rcard" id="liqRes"><div class="ph">容量を入力して品目を選択してください</div></div>
+    <div class="stitle">📋 よくある液体物 早見表</div>
+    <div class="lqrow lqok"><span class="lqico">💆</span><span class="lqtxt">化粧水・乳液（100ml以下）</span><span class="badge bok">持込OK</span></div>
+    <div class="lqrow lqok"><span class="lqico">🪥</span><span class="lqtxt">歯磨き粉（100ml以下）</span><span class="badge bok">持込OK</span></div>
+    <div class="lqrow lqok"><span class="lqico">💊</span><span class="lqtxt">目薬・液体薬（処方箋あり）</span><span class="badge bok">例外OK</span></div>
+    <div class="lqrow lqok"><span class="lqico">🍼</span><span class="lqtxt">粉ミルク・離乳食（乳幼児同伴）</span><span class="badge bok">例外OK</span></div>
+    <div class="lqrow lqng"><span class="lqico">🧴</span><span class="lqtxt">シャンプー（200mlボトル）</span><span class="badge bng">持込NG</span></div>
+    <div class="lqrow lqng"><span class="lqico">💧</span><span class="lqtxt">ペットボトル飲料（保安検査前）</span><span class="badge bng">持込NG</span></div>
+    <div class="lqrow lqng"><span class="lqico">🔥</span><span class="lqtxt">ライター燃料・液体燃料</span><span class="badge bng">厳禁</span></div>
+    <div class="lqrow lqng"><span class="lqico">🧹</span><span class="lqtxt">漂白剤・腐食性液体</span><span class="badge bng">厳禁</span></div>
+    <div class="pb"></div>
+  </div>
+</div>
+
+<!-- 通貨換算 -->
+<div id="p6" class="page">
+  <div class="hdr">
+    <div class="hdr-row">
+      <button class="back" id="b6">‹</button>
+      <div><div class="ptitle">通貨換算</div><div class="psub">Currency Converter</div></div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="info-note" style="margin-bottom:14px;">💡 参考レートです。旅行前に必ず最新レートをご確認ください。</div>
+    <div class="fg"><label class="lbl">金額</label><input type="number" id="currAmt" class="inp" placeholder="例: 10000"></div>
+    <div class="row2">
+      <div class="fg">
+        <label class="lbl">変換元</label>
+        <select id="currFrom" class="sel">
+          <option value="JPY">🇯🇵 JPY 円</option><option value="USD">🇺🇸 USD</option>
+          <option value="EUR">🇪🇺 EUR</option><option value="GBP">🇬🇧 GBP</option>
+          <option value="KRW">🇰🇷 KRW</option><option value="TWD">🇹🇼 TWD</option>
+          <option value="CNY">🇨🇳 CNY</option><option value="HKD">🇭🇰 HKD</option>
+          <option value="THB">🇹🇭 THB</option><option value="SGD">🇸🇬 SGD</option>
+          <option value="AUD">🇦🇺 AUD</option><option value="CAD">🇨🇦 CAD</option>
+          <option value="MYR">🇲🇾 MYR</option><option value="PHP">🇵🇭 PHP</option>
+          <option value="VND">🇻🇳 VND</option><option value="INR">🇮🇳 INR</option>
+          <option value="AED">🇦🇪 AED</option><option value="TRY">🇹🇷 TRY</option>
+          <option value="BRL">🇧🇷 BRL</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label class="lbl">変換先</label>
+        <select id="currTo" class="sel">
+          <option value="JPY">🇯🇵 JPY 円</option><option value="USD" selected>🇺🇸 USD</option>
+          <option value="EUR">🇪🇺 EUR</option><option value="GBP">🇬🇧 GBP</option>
+          <option value="KRW">🇰🇷 KRW</option><option value="TWD">🇹🇼 TWD</option>
+          <option value="CNY">🇨🇳 CNY</option><option value="HKD">🇭🇰 HKD</option>
+          <option value="THB">🇹🇭 THB</option><option value="SGD">🇸🇬 SGD</option>
+          <option value="AUD">🇦🇺 AUD</option><option value="CAD">🇨🇦 CAD</option>
+          <option value="MYR">🇲🇾 MYR</option><option value="PHP">🇵🇭 PHP</option>
+          <option value="VND">🇻🇳 VND</option><option value="INR">🇮🇳 INR</option>
+          <option value="AED">🇦🇪 AED</option><option value="TRY">🇹🇷 TRY</option>
+          <option value="BRL">🇧🇷 BRL</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn" id="currBtn">換算する</button>
+    <div class="rcard" id="currRes"><div class="ph">金額を入力してください</div></div>
+    <div class="stitle">📊 100円あたりの参考レート</div>
+    <div class="rateg" id="rateTable"></div>
+    <div class="pb"></div>
+  </div>
+</div>
+
+</div><!-- /shell -->
+
+<script>
+// ===== ページ遷移 =====
+function go(n) {
+  var pages = document.querySelectorAll('.page');
+  for (var i = 0; i < pages.length; i++) pages[i].classList.remove('active');
+  document.getElementById('p' + n).classList.add('active');
+  if (n === 2) { loadList(); }
+  if (n === 3) { renderSchedules(); }
+  if (n === 6) { renderRateTable(); }
+}
+
+// メニューカード
+document.getElementById('m1').addEventListener('click', function(){ go(1); });
+document.getElementById('m2').addEventListener('click', function(){ go(2); });
+document.getElementById('m3').addEventListener('click', function(){ go(3); });
+document.getElementById('m4').addEventListener('click', function(){ go(4); });
+document.getElementById('m5').addEventListener('click', function(){ go(5); });
+document.getElementById('m6').addEventListener('click', function(){ go(6); });
+
+// 戻るボタン
+document.getElementById('b1').addEventListener('click', function(){ go(0); });
+document.getElementById('b2').addEventListener('click', function(){ go(0); });
+document.getElementById('b3').addEventListener('click', function(){ go(0); });
+document.getElementById('b4').addEventListener('click', function(){ go(0); });
+document.getElementById('b5').addEventListener('click', function(){ go(0); });
+document.getElementById('b6').addEventListener('click', function(){ go(0); });
+
+// ===== 航空会社ノート =====
+document.getElementById('airline').addEventListener('change', function() {
+  var v = this.value.split('|');
+  var note = v[4] || '';
+  var box = document.getElementById('anote');
+  if (note) { box.textContent = '💡 ' + note; box.style.display = 'block'; }
+  else { box.style.display = 'none'; }
+});
+
+// ===== 荷物判定 =====
+document.getElementById('calcBtn').addEventListener('click', function() {
+  var v = document.getElementById('airline').value.split('|');
+  var name = v[0], wLim = parseFloat(v[1]), sLim = parseFloat(v[2]);
+  var fee = parseInt(v[3]), feeNote = v[4] || '';
+  var wgt = parseFloat(document.getElementById('wgt').value);
+  var cnt = parseInt(document.getElementById('cnt').value) || 1;
+  var a = parseFloat(document.getElementById('sA').value);
+  var b = parseFloat(document.getElementById('sB').value);
+  var c = parseFloat(document.getElementById('sC').value);
+  var hasSize = !isNaN(a) && !isNaN(b) && !isNaN(c);
+  var total = hasSize ? a + b + c : null;
+
+  if (isNaN(wgt) && !hasSize) {
+    document.getElementById('res1').innerHTML = '<div class="ph">重さかサイズを入力してください</div>';
+    return;
+  }
+  var wOK = isNaN(wgt) ? null : wgt <= wLim;
+  var sOK = total === null ? null : total <= sLim;
+  var allOK = (wOK === null || wOK) && (sOK === null || sOK);
+
+  var h = '<div class="aname">✈️ ' + name + '</div>';
+  if (cnt > 1) h += '<div class="rrow"><span class="rlbl">個数</span><span class="rval">' + cnt + '個</span></div>';
+  if (wOK !== null) h += '<div class="rrow"><span class="rlbl">重さ</span><span class="badge ' + (wOK?'bok':'bng') + '">' + (wOK?'✓ OK':'✗ NG') + '</span><span class="rval">' + wgt + 'kg / 制限' + wLim + 'kg</span></div>';
+  if (sOK !== null) h += '<div class="rrow"><span class="rlbl">サイズ</span><span class="badge ' + (sOK?'bok':'bng') + '">' + (sOK?'✓ OK':'✗ NG') + '</span><span class="rval">' + a + '+' + b + '+' + c + '=' + total + 'cm / 制限' + sLim + 'cm</span></div>';
+
+  if (allOK) {
+    h += '<div class="ok-note">✅ 機内持ち込みOK！規定内です。</div>';
+  } else {
+    var fd = '';
+    if (fee > 0) {
+      fd = '<div style="margin-top:6px;font-size:12px">超過料金目安：<strong>¥' + (fee * cnt).toLocaleString() + '</strong>（¥' + fee.toLocaleString() + ' × ' + cnt + '個）<br><span style="font-size:11px;opacity:.7">※実際の料金は空港で異なる場合があります</span></div>';
+    } else if (feeNote) {
+      fd = '<div style="margin-top:6px;font-size:12px">' + feeNote + '<br><span style="font-size:11px;opacity:.7">※路線・クラスにより異なります</span></div>';
+    } else {
+      fd = '<div style="margin-top:6px;font-size:12px;opacity:.7">係員の判断による場合があります</div>';
+    }
+    h += '<div class="ng-note">⚠️ 制限オーバー' + fd + '</div>';
+  }
+  document.getElementById('res1').innerHTML = h;
+});
+
+// ===== 国別規制 =====
+var checkState = {};
+var bannedItems = {
+  kr:[{id:'k1',icon:'🥩',label:'肉類・ハム・ソーセージ',detail:'検疫証明なしの生肉・加工肉は持込禁止',level:'ban'},{id:'k2',icon:'🌿',label:'生鮮植物・土付き植物',detail:'病害虫防止のため原則禁止',level:'ban'},{id:'k3',icon:'💵',label:'現金 $10,000超',detail:'10,000USD相当以上は税関申告が必要',level:'warn'},{id:'k4',icon:'🔫',label:'銃器・模造銃',detail:'厳禁・没収対象',level:'ban'},{id:'k5',icon:'💊',label:'麻薬・向精神薬',detail:'処方箋なしの持込は違法',level:'ban'}],
+  tw:[{id:'t1',icon:'🐷',label:'豚肉製品（加工品含む）',detail:'口蹄疫対策で持込厳禁。違反は罰金最大100万台湾元',level:'ban'},{id:'t2',icon:'🥩',label:'牛肉・鶏肉（生・加工品）',detail:'検疫証明なしは原則禁止',level:'ban'},{id:'t3',icon:'🌾',label:'米・穀物・種子',detail:'農業検疫対象品',level:'warn'},{id:'t4',icon:'💵',label:'現金 TWD100,000超',detail:'超過分は申告必須',level:'warn'},{id:'t5',icon:'💊',label:'麻薬・大麻関連',detail:'厳禁・重罪',level:'ban'}],
+  us:[{id:'u1',icon:'🥩',label:'肉類・ハム・ソーセージ',detail:'ほぼすべての肉製品が持込禁止',level:'ban'},{id:'u2',icon:'🍎',label:'生の果物・野菜',detail:'原則禁止。缶詰・乾燥品は可の場合あり',level:'ban'},{id:'u3',icon:'🌱',label:'土付き植物・種子',detail:'検疫対象。持込禁止のものが多い',level:'ban'},{id:'u4',icon:'💵',label:'現金 $10,000超',detail:'超過分はCBP申告書への記入が必須',level:'warn'},{id:'u5',icon:'💊',label:'麻薬・大麻（州法問わず）',detail:'連邦法で違法。空港での持込は禁止',level:'ban'},{id:'u6',icon:'🔫',label:'銃器・弾薬',detail:'申告なしの持込禁止',level:'warn'}],
+  cn:[{id:'c1',icon:'🥩',label:'肉類・生鮮食品',detail:'検疫証明なしは持込禁止',level:'ban'},{id:'c2',icon:'📚',label:'政治的・宗教的出版物',detail:'中国当局が不適切と判断した書籍・冊子',level:'ban'},{id:'c3',icon:'💊',label:'特定向精神薬・睡眠薬',detail:'種類によっては持込禁止。事前確認必須',level:'ban'},{id:'c4',icon:'🌐',label:'VPNソフト・特定アプリ',detail:'現地では利用制限あり',level:'warn'},{id:'c5',icon:'💵',label:'現金 $5,000超',detail:'超過分は税関申告が必要',level:'warn'},{id:'c6',icon:'🔫',label:'銃器・刃物類',detail:'厳禁',level:'ban'}],
+  th:[{id:'th1',icon:'🚬',label:'電子タバコ・加熱式タバコ',detail:'持込・使用ともに違法。罰金または逮捕',level:'ban'},{id:'th2',icon:'💊',label:'大麻成分含む薬品・CBD',detail:'種類・量によっては違法。事前確認必須',level:'warn'},{id:'th3',icon:'🃏',label:'トランプ・賭博用品',detail:'賭博用品の持込は禁止',level:'ban'},{id:'th4',icon:'🥩',label:'肉類（検疫証明なし）',detail:'持込には検疫証明が必要',level:'warn'},{id:'th5',icon:'💵',label:'現金 THB450,000超',detail:'超過分は申告必須',level:'warn'},{id:'th6',icon:'🔫',label:'銃器・爆発物',detail:'厳禁',level:'ban'}],
+  sg:[{id:'sg1',icon:'🍬',label:'チューインガム',detail:'販売・持込ともに禁止（医療用を除く）',level:'ban'},{id:'sg2',icon:'🚬',label:'電子タバコ・加熱式タバコ',detail:'持込・販売・使用すべて禁止。高額罰金',level:'ban'},{id:'sg3',icon:'💊',label:'麻薬・向精神薬',detail:'極めて厳格。死刑・終身刑の可能性あり',level:'ban'},{id:'sg4',icon:'🥩',label:'肉類（未検疫）',detail:'AVA承認なしの持込禁止',level:'ban'},{id:'sg5',icon:'🔫',label:'銃器・爆発物',detail:'厳禁',level:'ban'},{id:'sg6',icon:'💵',label:'現金 SGD20,000超',detail:'超過分は申告必須',level:'warn'}],
+  fr:[{id:'fr1',icon:'🥩',label:'肉類・乳製品（EU域外産）',detail:'EU外からの肉・乳製品は原則禁止',level:'ban'},{id:'fr2',icon:'🌿',label:'土付き植物・種子（EU域外産）',detail:'検疫対象。持込禁止のものが多い',level:'ban'},{id:'fr3',icon:'💵',label:'現金 €10,000超',detail:'EU域外から持込の場合は申告必須',level:'warn'},{id:'fr4',icon:'💊',label:'麻薬・大麻',detail:'違法。所持・持込禁止',level:'ban'},{id:'fr5',icon:'🔫',label:'銃器・刃物',detail:'申告・許可なしの持込禁止',level:'ban'}],
+  de:[{id:'de1',icon:'🥩',label:'肉類・乳製品（EU域外産）',detail:'EU外からの持込禁止',level:'ban'},{id:'de2',icon:'🌿',label:'土付き植物（EU域外産）',detail:'検疫対象',level:'ban'},{id:'de3',icon:'💵',label:'現金 €10,000超',detail:'申告必須',level:'warn'},{id:'de4',icon:'💊',label:'麻薬・大麻',detail:'違法',level:'ban'},{id:'de5',icon:'📚',label:'ナチス関連象徴物・出版物',detail:'ドイツ国内で所持・展示禁止',level:'ban'}],
+  gb:[{id:'gb1',icon:'🥩',label:'肉類・乳製品（EU・非EU産）',detail:'ブレグジット後は持込禁止範囲が拡大',level:'ban'},{id:'gb2',icon:'🌿',label:'植物・土（未検疫）',detail:'持込には検疫証明が必要',level:'ban'},{id:'gb3',icon:'💵',label:'現金 £10,000超',detail:'申告必須',level:'warn'},{id:'gb4',icon:'🔪',label:'折りたたみナイフ・刃物',detail:'刃渡り3インチ超の刃物は持込禁止',level:'ban'},{id:'gb5',icon:'💊',label:'麻薬・向精神薬',detail:'違法',level:'ban'}],
+  it:[{id:'it1',icon:'🥩',label:'肉類・乳製品（EU域外産）',detail:'EU外からの持込禁止',level:'ban'},{id:'it2',icon:'🌿',label:'土付き植物（EU域外産）',detail:'検疫対象',level:'ban'},{id:'it3',icon:'💵',label:'現金 €10,000超',detail:'申告必須',level:'warn'},{id:'it4',icon:'💊',label:'麻薬・大麻',detail:'違法',level:'ban'},{id:'it5',icon:'🏺',label:'文化財・骨董品',detail:'無許可での国外持出禁止',level:'ban'}],
+  au:[{id:'au1',icon:'🥩',label:'肉類・鶏肉・魚介類',detail:'ほぼすべての生肉・加工肉が持込禁止',level:'ban'},{id:'au2',icon:'🌱',label:'生の植物・種子・球根',detail:'持込禁止または申告・検疫が必要',level:'ban'},{id:'au3',icon:'🍯',label:'蜂蜜・花粉',detail:'持込禁止のものが多い',level:'ban'},{id:'au4',icon:'🪵',label:'木製品・竹製品（未処理）',detail:'害虫リスクで持込禁止の場合あり',level:'warn'},{id:'au5',icon:'💵',label:'現金 AUD10,000超',detail:'申告必須',level:'warn'},{id:'au6',icon:'💊',label:'麻薬・向精神薬',detail:'厳禁',level:'ban'},{id:'au7',icon:'🔫',label:'銃器・武器',detail:'厳禁',level:'ban'}],
+  ca:[{id:'ca1',icon:'🥩',label:'肉類・乳製品（一部）',detail:'種類・原産国によって禁止または申告必要',level:'warn'},{id:'ca2',icon:'🌿',label:'土付き植物・種子',detail:'検疫対象、多くが持込禁止',level:'ban'},{id:'ca3',icon:'🌿',label:'大麻（持込・持出）',detail:'カナダ国内は合法だが国際線での持込・持出は違法',level:'ban'},{id:'ca4',icon:'💵',label:'現金 CAD10,000超',detail:'申告必須',level:'warn'},{id:'ca5',icon:'🔫',label:'銃器（申告なし）',detail:'申告なしの持込禁止',level:'ban'}],
+  es:[{id:'es1',icon:'🥩',label:'肉類・乳製品（EU域外産）',detail:'EU外からの持込禁止',level:'ban'},{id:'es2',icon:'🌿',label:'土付き植物（EU域外産）',detail:'検疫対象',level:'ban'},{id:'es3',icon:'💵',label:'現金 €10,000超',detail:'申告必須',level:'warn'},{id:'es4',icon:'💊',label:'麻薬・大麻',detail:'違法',level:'ban'},{id:'es5',icon:'🔫',label:'銃器・刃物',detail:'無許可持込禁止',level:'ban'}],
+  my:[{id:'my1',icon:'🚬',label:'電子タバコ・加熱式タバコ',detail:'販売は禁止。持込も規制あり・要確認',level:'ban'},{id:'my2',icon:'💊',label:'麻薬・向精神薬',detail:'極めて厳格。死刑の可能性あり',level:'ban'},{id:'my3',icon:'🍾',label:'アルコール（免税超過分）',detail:'免税範囲超の持込には申告・課税',level:'warn'},{id:'my4',icon:'💵',label:'現金 MYR10,000超',detail:'申告必須',level:'warn'},{id:'my5',icon:'🔫',label:'銃器・爆発物',detail:'厳禁',level:'ban'},{id:'my6',icon:'📚',label:'宗教的・政治的に不適切な出版物',detail:'没収対象になる場合あり',level:'warn'}],
+  ph:[{id:'ph1',icon:'🚬',label:'電子タバコ（未承認品）',detail:'持込・使用規制あり',level:'warn'},{id:'ph2',icon:'💊',label:'麻薬・向精神薬',detail:'厳格。重罰・終身刑の可能性',level:'ban'},{id:'ph3',icon:'🥩',label:'肉類・生鮮食品（未検疫）',detail:'検疫対象・申告必要',level:'warn'},{id:'ph4',icon:'💵',label:'現金 PHP50,000超',detail:'申告必須',level:'warn'},{id:'ph5',icon:'🔫',label:'銃器・弾薬',detail:'申告・許可なしは厳禁',level:'ban'}],
+  vn:[{id:'vn1',icon:'💊',label:'麻薬・向精神薬',detail:'厳格。重罰',level:'ban'},{id:'vn2',icon:'📚',label:'政治的・反政府的出版物',detail:'没収対象',level:'ban'},{id:'vn3',icon:'💵',label:'現金 $5,000超',detail:'申告必須',level:'warn'},{id:'vn4',icon:'🎮',label:'ドローン（未申告）',detail:'申告なしの持込・使用禁止',level:'warn'},{id:'vn5',icon:'🔫',label:'銃器・爆発物',detail:'厳禁',level:'ban'}],
+  in:[{id:'in1',icon:'🥩',label:'牛肉・牛関連製品',detail:'宗教的理由により強く制限。持込注意',level:'warn'},{id:'in2',icon:'💊',label:'麻薬・向精神薬',detail:'厳格',level:'ban'},{id:'in3',icon:'💵',label:'現金 INR25,000超（外貨$5,000超）',detail:'申告必須',level:'warn'},{id:'in4',icon:'🎮',label:'ドローン（未許可）',detail:'輸入・使用には許可が必要',level:'warn'},{id:'in5',icon:'📡',label:'衛星電話（未届出）',detail:'使用には事前届出が必要',level:'warn'},{id:'in6',icon:'🔫',label:'銃器・爆発物',detail:'厳禁',level:'ban'}],
+  ae:[{id:'ae1',icon:'🐷',label:'豚肉製品',detail:'イスラム法によりUAEへの持込禁止',level:'ban'},{id:'ae2',icon:'🍾',label:'アルコール（過剰量）',detail:'個人消費の少量は可。大量は禁止',level:'warn'},{id:'ae3',icon:'💊',label:'一部の薬（睡眠薬・向精神薬）',detail:'MOH許可なしの持込禁止。事前確認必須',level:'ban'},{id:'ae4',icon:'📚',label:'性的・政治的・宗教批判的な出版物',detail:'持込禁止・没収対象',level:'ban'},{id:'ae5',icon:'🔫',label:'銃器・爆発物',detail:'厳禁',level:'ban'},{id:'ae6',icon:'💵',label:'現金 AED100,000超',detail:'申告必須',level:'warn'}],
+  tr:[{id:'tr1',icon:'💊',label:'麻薬・向精神薬',detail:'厳格',level:'ban'},{id:'tr2',icon:'🏺',label:'古代遺物・文化財',detail:'無許可の持出厳禁・持込も注意',level:'ban'},{id:'tr3',icon:'💵',label:'現金 €10,000相当超',detail:'申告必須',level:'warn'},{id:'tr4',icon:'🔫',label:'銃器・刃物',detail:'無許可持込禁止',level:'ban'},{id:'tr5',icon:'📚',label:'クルド関連・政治的出版物',detail:'没収・問題になる場合あり',level:'warn'}],
+  br:[{id:'br1',icon:'🥩',label:'肉類・乳製品（未検疫）',detail:'植物検疫対象・持込禁止のものが多い',level:'ban'},{id:'br2',icon:'🌿',label:'土付き植物・種子',detail:'検疫対象',level:'ban'},{id:'br3',icon:'💊',label:'麻薬・向精神薬',detail:'厳格',level:'ban'},{id:'br4',icon:'💵',label:'現金 BRL10,000相当超',detail:'申告必須',level:'warn'},{id:'br5',icon:'🔫',label:'銃器・爆発物',detail:'厳禁',level:'ban'},{id:'br6',icon:'💉',label:'黄熱病ワクチン証明書',detail:'一部地域からの入国時に提示を求められる場合あり',level:'warn'}]
+};
+
+function loadList() {
+  var code = document.getElementById('country').value;
+  checkState = {};
+  renderChecklist(code);
+}
+function renderChecklist(code) {
+  var items = bannedItems[code];
+  var el = document.getElementById('checklist');
+  if (!items) { el.innerHTML = ''; return; }
+  var bans = items.filter(function(i){ return i.level==='ban'; });
+  var warns = items.filter(function(i){ return i.level==='warn'; });
+  var h = '';
+  if (bans.length) {
+    h += '<div class="stitle">🚫 持込禁止品</div><div style="font-size:11px;color:var(--muted);margin-bottom:10px">持っていない場合はチェックを入れてください</div>';
+    bans.forEach(function(item){ h += mkChk(item); });
+  }
+  if (warns.length) {
+    h += '<div class="stitle" style="margin-top:20px">⚠️ 要申告・要注意</div><div style="font-size:11px;color:var(--muted);margin-bottom:10px">確認済みのものにチェック</div>';
+    warns.forEach(function(item){ h += mkChk(item); });
+  }
+  el.innerHTML = h;
+  // チェックイベントをバインド
+  el.querySelectorAll('.chk').forEach(function(el2) {
+    el2.addEventListener('click', function() { toggleChk(this.getAttribute('data-id')); });
+  });
+  updateProg(code);
+}
+function mkChk(item) {
+  var done = checkState[item.id] || false;
+  var cls = 'chk' + (done?' done':'') + ' l' + item.level;
+  return '<div class="'+cls+'" data-id="'+item.id+'"><div class="cbox">'+(done?'✓':'')+'</div><div class="cbody"><div class="ctop"><span class="cico">'+item.icon+'</span><span class="clbl">'+item.label+'</span></div><div class="cdet">'+item.detail+'</div></div></div>';
+}
+function toggleChk(id) {
+  checkState[id] = !checkState[id];
+  var code = document.getElementById('country').value;
+  var el = document.querySelector('.chk[data-id="'+id+'"]');
+  if (!el) return;
+  var box = el.querySelector('.cbox');
+  if (checkState[id]) { el.classList.add('done'); box.textContent='✓'; }
+  else { el.classList.remove('done'); box.textContent=''; }
+  updateProg(code);
+}
+function updateProg(code) {
+  var items = bannedItems[code] || [];
+  var total = items.length;
+  var done = items.filter(function(i){ return checkState[i.id]; }).length;
+  var pct = total ? Math.round(done/total*100) : 0;
+  var prog = document.getElementById('prog');
+  prog.style.display = total ? 'block' : 'none';
+  document.getElementById('pbar').style.width = pct + '%';
+  document.getElementById('pcnt').textContent = done + '/' + total + ' 確認済み';
+}
+document.getElementById('country').addEventListener('change', loadList);
+
+// ===== 旅程 =====
+var schedules = [];
+document.getElementById('addBtn').addEventListener('click', function() {
+  var date = document.getElementById('sDate').value;
+  var time = document.getElementById('sTime').value;
+  var memo = document.getElementById('memo').value.trim();
+  if (!memo) { alert('予定内容を入力してください'); return; }
+  schedules.push({id: Date.now(), date: date, time: time, memo: memo});
+  schedules.sort(function(a,b){ return (a.date+a.time).localeCompare(b.date+b.time); });
+  document.getElementById('memo').value = '';
+  var st = document.getElementById('sstatus');
+  st.classList.add('show');
+  setTimeout(function(){ st.classList.remove('show'); }, 2000);
+  renderSchedules();
+});
+document.getElementById('clearBtn').addEventListener('click', function() {
+  if (confirm('全ての旅程を削除しますか？')) { schedules = []; renderSchedules(); }
+});
+function renderSchedules() {
+  var el = document.getElementById('sList');
+  if (!el) return;
+  if (!schedules.length) {
+    el.innerHTML = '<div class="empty"><div class="eico">📭</div>旅程がありません<br>上から予定を追加してください</div>';
+    return;
+  }
+  el.innerHTML = schedules.map(function(s) {
+    var d = s.date ? s.date.replace(/(\d{4})-(\d{2})-(\d{2})/, '$2/$3') : '--/--';
+    var t = s.time || '--:--';
+    var id = s.id;
+    return '<div class="si"><div class="sitime"><div class="sidate">'+d+'</div><div class="sihour">'+t+'</div></div><div class="sidot"></div><div class="simemo">'+esc(s.memo)+'</div><button class="sidelb" data-sid="'+id+'">✕</button></div>';
+  }).join('');
+  el.querySelectorAll('.sidelb').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var sid = parseInt(this.getAttribute('data-sid'));
+      schedules = schedules.filter(function(s){ return s.id !== sid; });
+      renderSchedules();
+    });
+  });
+}
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ===== 液体物 =====
+var liqRules = {
+  general:{ok:function(v){return v<=100;},name:'一般液体',note:'100ml以下かつジップロック1袋なら持込可'},
+  gel:{ok:function(v){return v<=100;},name:'ジェル・クリーム類',note:'100ml以下なら持込可'},
+  perfume:{ok:function(v){return v<=100;},name:'香水・オーデコロン',note:'100ml以下なら持込可（ジップロック必須）'},
+  beverage:{ok:function(){return false;},name:'飲料水・ジュース',note:'保安検査前は不可。検査通過後の購入品はOK'},
+  medicine:{ok:function(){return true;},name:'液体薬・目薬',note:'処方箋または医師の証明があれば量に関わらず持込可'},
+  baby:{ok:function(){return true;},name:'粉ミルク・離乳食',note:'乳幼児同伴の場合は量に関わらず持込可'},
+  alcohol:{ok:function(v){return v<=100;},name:'アルコール飲料（70%以下）',note:'100ml以下なら持込可。70%超は不可'},
+  spray:{ok:function(v){return v<=100;},name:'スプレー缶（化粧品等）',note:'100ml以下かつ総量1L以内なら持込可'},
+  lighter:{ok:function(){return false;},name:'ライター燃料',note:'機内持込・預入ともに厳禁'},
+  bleach:{ok:function(){return false;},name:'漂白剤・腐食性液体',note:'機内持込・預入ともに厳禁。危険物に該当'}
+};
+document.getElementById('liqBtn').addEventListener('click', function() {
+  var vol = parseFloat(document.getElementById('liqVol').value);
+  var type = document.getElementById('liqType').value;
+  var rule = liqRules[type];
+  var el = document.getElementById('liqRes');
+  if (!rule || isNaN(vol)) { el.innerHTML = '<div class="ph">容量を入力して品目を選択してください</div>'; return; }
+  var ok = rule.ok(vol);
+  var hard = (type==='lighter'||type==='bleach');
+  el.innerHTML = '<div class="rrow"><span class="rlbl">'+rule.name+'</span></div>'
+    +'<div class="rrow"><span class="rlbl">容量</span><span class="rval">'+vol+'ml</span><span class="badge '+(ok?'bok':'bng')+'">'+(ok?'✓ 持込OK':hard?'✗ 厳禁':'✗ 持込NG')+'</span></div>'
+    +'<div class="'+(ok?'ok-note':'ng-note')+'" style="margin-top:10px;font-size:12px">'+rule.note+'</div>';
+});
+
+// ===== 通貨換算 =====
+var rates = {JPY:1,USD:0.0067,EUR:0.0062,GBP:0.0053,KRW:9.1,TWD:0.22,CNY:0.049,HKD:0.052,THB:0.24,SGD:0.0091,AUD:0.010,CAD:0.0093,MYR:0.031,PHP:0.39,VND:165,INR:0.56,AED:0.025,TRY:0.22,BRL:0.034};
+var flags = {JPY:'🇯🇵',USD:'🇺🇸',EUR:'🇪🇺',GBP:'🇬🇧',KRW:'🇰🇷',TWD:'🇹🇼',CNY:'🇨🇳',HKD:'🇭🇰',THB:'🇹🇭',SGD:'🇸🇬',AUD:'🇦🇺',CAD:'🇨🇦',MYR:'🇲🇾',PHP:'🇵🇭',VND:'🇻🇳',INR:'🇮🇳',AED:'🇦🇪',TRY:'🇹🇷',BRL:'🇧🇷'};
+document.getElementById('currBtn').addEventListener('click', function() {
+  var amt = parseFloat(document.getElementById('currAmt').value);
+  var from = document.getElementById('currFrom').value;
+  var to = document.getElementById('currTo').value;
+  var el = document.getElementById('currRes');
+  if (isNaN(amt)) { el.innerHTML = '<div class="ph">金額を入力してください</div>'; return; }
+  var result = (amt / rates[from]) * rates[to];
+  var disp = result >= 1000 ? result.toLocaleString('ja-JP',{maximumFractionDigits:0}) : result >= 1 ? result.toFixed(2) : result.toFixed(4);
+  el.innerHTML = '<div style="text-align:center;padding:8px 0">'
+    +'<div style="font-size:13px;color:var(--muted);margin-bottom:6px">'+flags[from]+' '+amt.toLocaleString()+' '+from+'</div>'
+    +'<div style="font-size:38px;font-weight:800;color:var(--accent);line-height:1">'+disp+'</div>'
+    +'<div style="font-size:14px;margin-top:4px">'+flags[to]+' '+to+'</div>'
+    +'<div style="font-size:10px;color:var(--muted);margin-top:8px">※参考レート。実際の両替レートとは異なります</div>'
+    +'</div>';
+});
+function renderRateTable() {
+  var targets = ['USD','EUR','KRW','THB','SGD','AUD','GBP','CNY','TWD','HKD','MYR','PHP'];
+  var h = targets.map(function(code) {
+    var val = rates[code] * 100;
+    var disp = val >= 10 ? val.toFixed(1) : val.toFixed(2);
+    return '<div class="ratecard"><span class="rflag">'+flags[code]+'</span><span class="rcode">100 JPY → '+code+'</span><span class="rval2">'+disp+'</span></div>';
+  }).join('');
+  document.getElementById('rateTable').innerHTML = h;
+}
+
+// ===== 起動時 =====
+loadList();
+renderSchedules();
+</script>
+</body>
+</html>
